@@ -13,7 +13,7 @@ dotnet add package Soenneker.Hashing.Blake3.Files
 
 ## Usage
 
-Register `Blake3Util` (e.g. via `Blake3UtilRegistrar`) and inject `IBlake3Util`. It can hash individual files, entire directories, or produce a single aggregate hash for a directory (useful for integrity checks of a folder’s contents).
+Import `Soenneker.Hashing.Blake3.Files.Registrars` and call `services.AddBlake3FileUtilAsScoped()` or `services.AddBlake3FileUtilAsSingleton()`. Inject `IBlake3FileUtil` from `Soenneker.Hashing.Blake3.Files.Abstract`. It can hash individual files, entire directories, or produce a single aggregate hash for a directory (useful for integrity checks of a folder’s contents).
 
 | Method | Description |
 |--------|-------------|

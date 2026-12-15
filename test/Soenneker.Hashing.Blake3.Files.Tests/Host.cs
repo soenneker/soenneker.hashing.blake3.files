@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Soenneker.TestHosts.Unit;
 using Soenneker.Utils.Test;
-using Soenneker.Hashing.Blake3.Registrars;
+using Soenneker.Hashing.Blake3.Files.Registrars;
 
 namespace Soenneker.Hashing.Blake3.Files.Tests;
 
@@ -27,6 +27,6 @@ public sealed class Host : UnitTestHost
         IConfiguration config = TestUtil.BuildConfig();
         services.AddSingleton(config);
 
-        services.AddBlake3UtilAsScoped();
+        services.AddBlake3FileUtilAsScoped();
     }
 }

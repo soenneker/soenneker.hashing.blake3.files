@@ -3,12 +3,12 @@ using System.Diagnostics.Contracts;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Soenneker.Hashing.Blake3.Abstract;
+namespace Soenneker.Hashing.Blake3.Files.Abstract;
 
 /// <summary>
 /// Utility for BLAKE3 hashing of files and directories.
 /// </summary>
-public interface IBlake3Util
+public interface IBlake3FileUtil
 {
     /// <summary>
     /// Computes the BLAKE3 hash of the file at the given path and returns the digest as a lowercase hex string.

@@ -7,20 +7,20 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Soenneker.Extensions.Arrays.Bytes;
-using Soenneker.Hashing.Blake3.Abstract;
+using Soenneker.Hashing.Blake3.Files.Abstract;
 using Soenneker.Utils.Directory.Abstract;
 using Soenneker.Utils.File.Abstract;
 using Soenneker.Extensions.String;
 using Soenneker.Extensions.ValueTask;
 
-namespace Soenneker.Hashing.Blake3;
+namespace Soenneker.Hashing.Blake3.Files;
 
-public sealed class Blake3Util : IBlake3Util
+public sealed class Blake3FileUtil : IBlake3FileUtil
 {
     private readonly IFileUtil _fileUtil;
     private readonly IDirectoryUtil _directoryUtil;
 
-    public Blake3Util(IFileUtil fileUtil, IDirectoryUtil directoryUtil)
+    public Blake3FileUtil(IFileUtil fileUtil, IDirectoryUtil directoryUtil)
     {
         _fileUtil = fileUtil;
         _directoryUtil = directoryUtil;
