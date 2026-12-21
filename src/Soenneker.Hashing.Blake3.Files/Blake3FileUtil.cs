@@ -150,20 +150,20 @@ public sealed class Blake3FileUtil : IBlake3FileUtil
 
     private static void AppendLengthPrefixedUtf8(Blake3Hasher.Incremental hasher, string value)
     {
-        int byteCount = Encoding.UTF8.GetByteCount(value);
-        Span<byte> length = stackalloc byte[sizeof(int)];
-        BinaryPrimitives.WriteInt32LittleEndian(length, byteCount);
-        hasher.Append(length);
-
+        // A UTF-16 code unit takes at most three UTF-8 bytes. Encode short paths once.
+        int capacity = value.Length <= 512 / 3 ? value.Length * 3 : Encoding.UTF8.GetByteCount(value);
         byte[]? rented = null;
-        Span<byte> bytes = byteCount <= 512
-            ? stackalloc byte[byteCount]
-            : (rented = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
+        Span<byte> bytes = capacity <= 512
+            ? stackalloc byte[capacity]
+            : (rented = ArrayPool<byte>.Shared.Rent(capacity)).AsSpan(0, capacity);
 
         try
         {
-            Encoding.UTF8.GetBytes(value, bytes);
-            hasher.Append(bytes);
+            int written = Encoding.UTF8.GetBytes(value, bytes);
+            Span<byte> length = stackalloc byte[sizeof(int)];
+            BinaryPrimitives.WriteInt32LittleEndian(length, written);
+            hasher.Append(length);
+            hasher.Append(bytes[..written]);
         }
         finally
         {
