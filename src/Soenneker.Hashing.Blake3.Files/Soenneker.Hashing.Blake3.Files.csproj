@@ -48,7 +48,7 @@
         <PackageReference Include="Soenneker.Hashing.Blake3" Version="11.0.260" />
         <PackageReference Include="Soenneker.Extensions.Arrays.Bytes" Version="11.0.87" />
         <PackageReference Include="Soenneker.Utils.Directory" Version="11.0.1025" />
-        <PackageReference Include="Soenneker.Utils.File" Version="11.0.2413" />
+        <PackageReference Include="Soenneker.Utils.File" Version="11.0.2414" />
         <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.143" />
     </ItemGroup>
 </Project>
