@@ -6,7 +6,6 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Soenneker.Extensions.Arrays.Bytes;
 using Soenneker.Hashing.Blake3.Files.Abstract;
 using Soenneker.Utils.Directory.Abstract;
 using Soenneker.Utils.File.Abstract;
@@ -28,10 +27,22 @@ public sealed class Blake3FileUtil : IBlake3FileUtil
 
     public async ValueTask<string> HashFile(string path, CancellationToken cancellationToken = default)
     {
-        byte[] hash = await HashFileToByteArray(path, cancellationToken)
-            .NoSync();
+        if (path.IsNullOrWhiteSpace())
+            throw new ArgumentNullException(nameof(path));
 
-        return hash.ToHexLower();
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(64 * 1024);
+        try
+        {
+            using var hasher = new Blake3Hasher.Incremental();
+            // The final digest can reuse the buffer once the last read has completed.
+            Memory<byte> digest = buffer.AsMemory(0, 32);
+            await HashFile(path, digest, buffer, hasher, cancellationToken).NoSync();
+            return Convert.ToHexStringLower(digest.Span);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     public async ValueTask<byte[]> HashFileToByteArray(string path, CancellationToken cancellationToken = default)
@@ -109,7 +120,7 @@ public sealed class Blake3FileUtil : IBlake3FileUtil
         using var fileHasher = new Blake3Hasher.Incremental();
         using var aggregateHasher = new Blake3Hasher.Incremental();
         byte[] readBuffer = ArrayPool<byte>.Shared.Rent(64 * 1024);
-        var fileHash = new byte[32];
+        Memory<byte> fileHash = readBuffer.AsMemory(0, 32);
 
         try
         {
@@ -119,16 +130,16 @@ public sealed class Blake3FileUtil : IBlake3FileUtil
 
                 await HashFile(filePath, fileHash, readBuffer, fileHasher, cancellationToken).NoSync();
                 AppendLengthPrefixedUtf8(aggregateHasher, Path.GetRelativePath(path, filePath));
-                aggregateHasher.Append(fileHash);
+                aggregateHasher.Append(fileHash.Span);
             }
+
+            aggregateHasher.FinalizeHash(fileHash.Span);
+            return Convert.ToHexStringLower(fileHash.Span);
         }
         finally
         {
             ArrayPool<byte>.Shared.Return(readBuffer);
         }
-
-        aggregateHasher.FinalizeHash(fileHash);
-        return fileHash.ToHexLower();
     }
 
     private async ValueTask HashFile(string path, Memory<byte> destination, byte[] buffer, Blake3Hasher.Incremental hasher, CancellationToken cancellationToken)
