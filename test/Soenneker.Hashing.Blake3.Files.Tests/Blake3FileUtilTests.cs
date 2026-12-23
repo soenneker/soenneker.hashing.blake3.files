@@ -1,3 +1,4 @@
+using Soenneker.Utils.File.Abstract;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,8 +20,8 @@ public sealed class Blake3FileUtilTests(Host host) : HostedUnitTest(host)
         {
             string first = Path.Combine(root.FullName, "first.txt");
             string second = Path.Combine(root.CreateSubdirectory("nested").FullName, "second.txt");
-            await File.WriteAllTextAsync(first, "abc", cancellationToken);
-            await File.WriteAllTextAsync(second, "xyz", cancellationToken);
+            await Resolve<IFileUtil>(true).Write(first, "abc", cancellationToken: cancellationToken);
+            await Resolve<IFileUtil>(true).Write(second, "xyz", cancellationToken: cancellationToken);
 
             string digest = await util.HashFile(first, cancellationToken);
             digest.Should().Be(System.Convert.ToHexStringLower(Blake3Hasher.Hash("abc")));
@@ -31,7 +32,7 @@ public sealed class Blake3FileUtilTests(Host host) : HostedUnitTest(host)
             hashes[second].Should().Equal(Blake3Hasher.Hash("xyz"));
 
             string before = await util.HashDirectoryToAggregateString(root.FullName, cancellationToken);
-            await File.WriteAllTextAsync(second, "changed", cancellationToken);
+            await Resolve<IFileUtil>(true).Write(second, "changed", cancellationToken: cancellationToken);
             string after = await util.HashDirectoryToAggregateString(root.FullName, cancellationToken);
             after.Should().NotBe(before);
         }
